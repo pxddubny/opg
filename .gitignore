@@ -1,0 +1,30 @@
+# Секреты
+.env
+.env.*
+!.env.example
+
+# Данные работы бота (персональные ID, прогресс, комнаты)
+users.json
+users.before_reset.json
+rooms.json
+stats.json
+offset.txt
+state.json
+state.legacy.json
+state.migrated
+bot.log
+bot.lock
+*.tmp
+
+# Исходные PDF-книги (не включаются в репозиторий)
+*.pdf
+
+# Перенос и резервные копии
+data/
+*.tar.gz
+*.tar.gz.enc
+*.enc
+
+# Python
+__pycache__/
+*.py[cod]

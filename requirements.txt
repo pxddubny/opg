@@ -1,0 +1,10 @@
+# Runtime-зависимостей нет: бот работает только на стандартной библиотеке Python 3.10+
+# (urllib, json, sqlite3 не используется, secrets, hashlib, tarfile и т.д.).
+# Минимальная версия: Python 3.10
+#
+# Проверить установку:  python3 --version
+# Запуск:               cp .env.example .env  # вписать BOT_ID от @BotFather
+#                       ./run.sh
+#
+# Опционально (только для шифрованного переноса данных):
+#   pip install -r requirements-encryption.txt
