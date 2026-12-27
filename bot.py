@@ -572,9 +572,14 @@ def render_room_lobby(chat_id, u, code):
 
 
 def room_card(chat_id, u, code):
-    room = ROOMS.get(code)
+    code = security.safe_room_code(code)
+    room = ROOMS.get(code) if code else None
     if not room:
         send_message(chat_id, "Комната с таким кодом не найдена.", kb([[back_button()]]))
+        return
+    if int(chat_id) == room["creator"]:
+        nav_replace(chat_id, u, "room_lobby", code)
+        render_room_lobby(chat_id, u, code)
         return
     nav_push(chat_id, u, "room_join_card", code)
     mode = "обсуждение" if room["mode"] == "discuss" else "соревнование"
@@ -907,7 +912,7 @@ def handle_message(msg):
         if arg.startswith("R_") and len(arg) == 8:
             payload = "r" + arg[2:]
         elif arg.startswith("R") and len(arg) == 7:
-            payload = arg.lower()
+            payload = "r" + arg[1:]
     if cmd == "/room" and len(text.split()) > 1:
         payload = "r" + text.split()[1].lstrip("#").upper().removeprefix("R_")
 
