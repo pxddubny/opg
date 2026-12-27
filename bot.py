@@ -445,8 +445,8 @@ def send_diagrams(chat_id, u, q, caption_case=True):
             send_message(chat_id, f"_Схема к случаю {q['case']} не загрузилась — попробуйте ещё раз._")
             continue
         mid = res.get("result", {}).get("message_id")
-            if mid:
-                ids.append(mid)
+        if mid:
+            ids.append(mid)
     u["photo_message_ids"] = ids
     persist()
     return ids
