@@ -66,7 +66,9 @@ def api(method, payload=None, timeout=30):
                 log.warning("API %s error: %s", method, result)
             return result
         except urllib.error.HTTPError as exc:
-            log.warning("API %s HTTP %s: %s", method, exc.code, exc.read().decode("utf-8", "replace")[:180])
+            body = exc.read().decode("utf-8", "replace")[:180]
+            if "message is not modified" not in body:
+                log.warning("API %s HTTP %s: %s", method, exc.code, body)
             return {"ok": False}
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             log.warning("API %s attempt %d failed: %s", method, attempt + 1, exc)
