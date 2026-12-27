@@ -116,16 +116,21 @@ def send_photo(chat_id, path, caption=None):
     parts.append(f"--{boundary}--\r\n".encode())
     req = urllib.request.Request(f"{API}/sendPhoto", data=b"".join(parts),
                                  headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
-    for attempt in range(3):
+    for attempt in range(4):
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+                result = json.loads(resp.read().decode("utf-8"))
+            if result.get("ok"):
+                return result
+            log.warning("sendPhoto not ok: %s", result)
         except urllib.error.HTTPError as exc:
-            log.warning("sendPhoto HTTP %s: %s", exc.code, exc.read().decode("utf-8", "replace")[:180])
-            return {"ok": False}
+            body = exc.read().decode("utf-8", "replace")[:180]
+            log.warning("sendPhoto HTTP %s: %s", exc.code, body)
+            if exc.code in (400, 403, 404):
+                return {"ok": False}
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             log.warning("sendPhoto attempt %d failed: %s", attempt + 1, exc)
-            time.sleep(min(2 ** attempt, 4))
+        time.sleep(min(2 ** attempt, 4))
     return {"ok": False}
 
 
@@ -431,10 +436,15 @@ def send_diagrams(chat_id, u, q, caption_case=True):
     for i, rel in enumerate(q.get("images", [])):
         path = (BASE / rel).resolve()
         if not path.is_relative_to(BASE) or not path.exists():
+            log.warning("Схема не найдена: %s (случай %s)", rel, q["case"])
             continue
-            caption = f"*СЛУЧАЙ {q['case']}* · схема" if (i == 0 and caption_case) else None
-            res = send_photo(chat_id, path, caption)
-            mid = res.get("result", {}).get("message_id")
+        caption = f"*СЛУЧАЙ {q['case']}* · схема" if (i == 0 and caption_case) else None
+        res = send_photo(chat_id, path, caption)
+        if not res.get("ok"):
+            log.warning("Не удалось отправить схему %s для случая %s", rel, q["case"])
+            send_message(chat_id, f"_Схема к случаю {q['case']} не загрузилась — попробуйте ещё раз._")
+            continue
+        mid = res.get("result", {}).get("message_id")
             if mid:
                 ids.append(mid)
     u["photo_message_ids"] = ids
